@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Kapalı Kompleks</title>
+<style>
+body {
+    margin:0;
+    font-family:Arial;
+    background:#111;
+    color:#fff;
+}
+#game {
+    max-width:700px;
+    margin:auto;
+    padding:20px;
+}
+button {
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    background:#222;
+    color:white;
+    border:1px solid #555;
+    cursor:pointer;
+}
+button:hover {
+    background:#333;
+}
+#inv {
+    background:#000;
+    padding:10px;
+    margin-bottom:10px;
+    border:1px solid #444;
+}
+</style>
+</head>
+<body>
+
+<div id="game">
+
+<h2>🏚️ KAPALI KOMPLEKS</h2>
+
+<div id="inv">Envanter: Boş</div>
+
+<div id="text"></div>
+
+<div id="buttons"></div>
+
+</div>
+
+<script>
+
+let inv = [];
+let state = "start";
+
+function has(item){
+    return inv.includes(item);
+}
+
+function add(item){
+    if(!inv.includes(item)) inv.push(item);
+    updateInv();
+}
+
+function updateInv(){
+    document.getElementById("inv").innerText =
+    "Envanter: " + (inv.length ? inv.join(", ") : "Boş");
+}
+
+function show(text, choices){
+    document.getElementById("text").innerHTML = text;
+
+    let btnDiv = document.getElementById("buttons");
+    btnDiv.innerHTML = "";
+
+    choices.forEach(c=>{
+        let b = document.createElement("button");
+        b.innerText = c.text;
+        b.onclick = c.action;
+        btnDiv.appendChild(b);
+    });
+}
+
+// BAŞLANGIÇ
+function start(){
+    state = "start";
+    show("Gözlerini açıyorsun... beton bir odadasın. <br>Bir demir kapı ve havalandırma var.", [
+        {text:"🚪 Demir kapıyı incele", action:door},
+        {text:"🕳 Havalandırmaya bak", action:vent},
+        {text:"📻 Radyoyu aç", action:radio}
+    ]);
+}
+
+// RADYO
+function radio(){
+    alert("📻 Parazit... 'kaçış yok...'");
+    start();
+}
+
+// HAVALANDIRMA
+function vent(){
+    state = "vent";
+    show("Dar bir tünel... sürünerek ilerliyorsun.", [
+        {text:"Devam et", action:storage}
+    ]);
+}
+
+// DEPO
+function storage(){
+    add("Pil");
+    add("Küçük Anahtar");
+
+    show("Depoya düştün. Eşya buldun: Pil + Anahtar", [
+        {text:"Ana odaya dön", action:startRoom}
+    ]);
+}
+
+// ANA ODA
+function startRoom(){
+    state = "room";
+    show("Odaya geri döndün. Kapı hâlâ kilitli.", [
+        {text:"🚪 Kapı (kart lazım)", action:door},
+        {text:"🕳 Havalandırma tekrar", action:vent},
+        {text:"📻 Radyo", action:radio}
+    ]);
+}
+
+// KAPI
+function door(){
+    if(has("Küçük Anahtar")){
+        show("Kapıda kart yuvası var. Ama sistem aktif görünüyor.", [
+            {text:"Elektrik ver (pil)", action:usePower},
+            {text:"Geri dön", action:startRoom}
+        ]);
+    } else {
+        show("Kapı kilitli. Kart gerekiyor.", [
+            {text:"Geri dön", action:startRoom}
+        ]);
+    }
+}
+
+// ELEKTRİK
+function usePower(){
+    if(has("Pil")){
+        show("Sistem açıldı... koridor açılıyor.", [
+            {text:"İçeri gir", action:hallway}
+        ]);
+    } else {
+        show("Güç yok.", [
+            {text:"Geri dön", action:startRoom}
+        ]);
+    }
+}
+
+// KORİDOR
+function hallway(){
+    state = "hall";
+    show("Uzun bir koridor... ışık titriyor. Bir kapı var.", [
+        {text:"Kapıyı aç", action:badEnd},
+        {text:"Radyo frekansı dinle", action:secret}
+    ]);
+}
+
+// KÖTÜ SON
+function badEnd(){
+    show("🔴 DENEK 14 BULUNDU...<br>Bir şey seni yakaladı.", [
+        {text:"Yeniden başla", action:start}
+    ]);
+}
+
+// GİZLİ SON
+function secret(){
+    if(has("Küçük Anahtar")){
+        show("⚫ GİZLİ ODA AÇILDI...<br>'Sen ilk değilsin.'", [
+            {text:"Yeniden başla", action:start}
+        ]);
+    } else {
+        show("Parazit artıyor...", [
+            {text:"Geri", action:hallway}
+        ]);
+    }
+}
+
+start();
+
+</script>
+
+</body>
+</html>
